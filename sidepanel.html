@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TabTranscriber MD</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Cabeçalho compacto -->
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="" class="brand-icon" width="22" height="22" />
+        <div class="brand-text">
+          <h1>TabTranscriber <span>MD</span></h1>
+        </div>
+      </div>
+
+      <button
+        id="btnToggleConfig"
+        class="icon-btn config-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="configPanel"
+        title="Configurações"
+      >
+        <span id="configSummaryPill" class="config-pill">Configurar API</span>
+        <svg class="chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Seção recolhível de Configurações -->
+    <section id="configPanel" class="config-panel hidden" aria-label="Configurações da API e idioma">
+      <div class="field">
+        <label for="apiKeyInput">GROQ_API_KEY</label>
+        <div class="input-group">
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="gsk_..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="btnToggleKeyVisibility" class="btn-ghost-sm" type="button" title="Mostrar/ocultar chave">
+            Mostrar
+          </button>
+          <button id="btnSaveKey" class="btn-accent-sm" type="button">
+            Salvar
+          </button>
+        </div>
+        <p class="field-hint">
+          Salva localmente no navegador (<code>chrome.storage.local</code>).
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="languageSelect">Idioma da transcrição</label>
+        <select id="languageSelect">
+          <option value="auto">Auto-detectar (PT/EN)</option>
+          <option value="pt">Português</option>
+          <option value="en">Inglês</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Barra de Status + Medidor de Áudio -->
+    <section class="status-card" aria-live="polite">
+      <div class="status-top">
+        <div class="status-left">
+          <span id="statusDot" class="status-dot idle" aria-hidden="true"></span>
+          <span id="statusLabel" class="status-label">Pronto para gravar</span>
+        </div>
+        <div class="status-right">
+          <div id="audioMeter" class="audio-meter" title="Nível de áudio capturado" aria-hidden="true">
+            <span class="meter-bar"></span>
+            <span class="meter-bar"></span>
+            <span class="meter-bar"></span>
+            <span class="meter-bar"></span>
+            <span class="meter-bar"></span>
+          </div>
+          <span id="timerDisplay" class="timer">00:00</span>
+        </div>
+      </div>
+      <div id="activeTabTitle" class="tab-title" title="">
+        Nenhuma guia em captura
+      </div>
+    </section>
+
+    <!-- Controles Principais -->
+    <section class="controls" aria-label="Controles de gravação">
+      <button id="btnStart" class="btn btn-primary" type="button">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <circle cx="10" cy="10" r="6" />
+        </svg>
+        <span>Iniciar Gravação</span>
+      </button>
+
+      <div class="controls-row">
+        <button id="btnPauseResume" class="btn btn-secondary" type="button" disabled>
+          <svg id="pauseIcon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="4" width="3.5" height="12" rx="1" />
+            <rect x="11.5" y="4" width="3.5" height="12" rx="1" />
+          </svg>
+          <svg id="resumeIcon" class="hidden" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M6.3 4.3A1 1 0 005 5.2v9.6a1 1 0 001.5.86l8.4-4.8a1 1 0 000-1.72l-8.4-4.8z" />
+          </svg>
+          <span id="pauseResumeLabel">Pausar</span>
+        </button>
+
+        <button id="btnStopDownload" class="btn btn-danger" type="button" disabled>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="5" width="10" height="10" rx="1.5" />
+          </svg>
+          <span id="stopDownloadLabel">Parar e Baixar .md</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Banner de alertas / avisos -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <span id="alertMessage"></span>
+      <button id="btnDismissAlert" class="alert-close" type="button" aria-label="Fechar aviso">&times;</button>
+    </div>
+
+    <!-- Área de Transcrição ao Vivo -->
+    <main class="transcript-section">
+      <div class="transcript-header">
+        <div class="transcript-title-group">
+          <h2>Transcrição ao Vivo</h2>
+          <span id="pendingBadge" class="pending-badge hidden">Processando...</span>
+        </div>
+        <div class="transcript-actions">
+          <button id="btnCopy" class="btn-text" type="button" title="Copiar texto" disabled>
+            Copiar
+          </button>
+          <button id="btnClear" class="btn-text btn-text-danger" type="button" title="Limpar transcrição" disabled>
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="transcript-wrapper">
+        <div id="transcriptContainer" class="transcript-container" tabindex="0">
+          <div id="emptyState" class="empty-state">
+            <p>Clique em <strong>Iniciar Gravação</strong> enquanto assiste a um vídeo ou aula na guia ativa.</p>
+            <p class="empty-sub">O áudio continuará tocando normalmente nos seus alto-falantes e o texto aparecerá aqui em tempo real.</p>
+          </div>
+          <div id="transcriptContent" class="transcript-content"></div>
+        </div>
+
+        <button id="btnScrollBottom" class="scroll-bottom-btn hidden" type="button">
+          ↓ Acompanhar ao vivo
+        </button>
+      </div>
+
+      <footer class="transcript-footer">
+        <span id="statsDisplay">0 palavras</span>
+        <span id="modelHint">Whisper v3 Turbo • Llama 3.3 70B</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

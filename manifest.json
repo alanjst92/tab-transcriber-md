@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "TabTranscriber MD",
+  "version": "1.0.0",
+  "description": "Captura o áudio da guia ativa do Chrome, transcreve em tempo real no Side Panel com Groq Whisper e exporta um arquivo Markdown revisado.",
+  "permissions": [
+    "sidePanel",
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "tabs",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://api.groq.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Abrir TabTranscriber MD",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
